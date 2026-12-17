@@ -1,0 +1,367 @@
+\documentclass[12pt]{article}
+\usepackage{geometry}
+\usepackage{float}
+\usepackage{fancyhdr}
+\usepackage{graphicx}
+\usepackage{titling}
+\usepackage[hyphens]{url}
+\usepackage[hidelinks]{hyperref}
+\usepackage{array}
+\usepackage{longtable}
+
+%----------------------------------------------------------------------------------
+
+\geometry{a4paper, margin=1in}
+\setlength{\headheight}{15pt}
+\Urlmuskip=0mu plus 1mu
+
+\title{EagleNav \\ Accessible Campus Navigation for Cal State LA \\ Software Requirement Specification}
+\author{Group 2}
+\date{December 2026}
+
+\setlength{\droptitle}{4cm}
+
+\pagestyle{fancy}
+\fancyhead[L]{EagleNav SRS}
+\fancyhead[C]{}
+\fancyhead[R]{Page \thepage}
+\renewcommand{\UrlFont}{\ttfamily}
+
+%----------------------------------------------------------------------------------
+
+\begin{document}
+\hypersetup{pageanchor=false}
+
+\begin{titlepage}
+\maketitle
+\thispagestyle{empty}
+\vfill
+\begin{center}
+\textbf{Project Platform:} Flutter Mobile App (Android / iOS)\\
+\textbf{Document Type:} Software Requirement Specification\\
+\textbf{Status:} Snapshot 1 -- Project Planning and Requirements Definition
+\end{center}
+\end{titlepage}
+
+\pagenumbering{roman}
+\thispagestyle{empty}
+\tableofcontents
+\newpage
+\hypersetup{pageanchor=true}
+\pagenumbering{arabic}
+
+%----------------------------------------------------------------------------------
+
+\section*{Version History}
+\addcontentsline{toc}{section}{Version History}
+
+\begin{table}[H]
+\centering
+\renewcommand{\arraystretch}{1.4}
+\begin{tabular}{|c|p{8cm}|c|}
+    \hline
+    \textbf{Date} & \textbf{Description} & \textbf{Version} \\
+    \hline
+    12/04/2026 & First draft. Added the cover page, table of contents, and Introduction (purpose, intended audience, and overview of EagleNav based on the senior design SRS and presentation). & 0.1 \\
+    \hline
+    12/09/2026 & Added External Interface Requirements: User Interface (main screens and how a user moves through the app) and Software Interfaces (Valhalla, OpenStreetMap, screen readers, camera models, QR scanner, and other services). & 0.2 \\
+    \hline
+    12/10/2026 & Added Legal and Ethical Considerations (data storage and privacy, user consent, data protection, safety, and licenses) and the Glossary. Reviewed the full document for Snapshot 1. & 1.0 \\
+    \hline
+\end{tabular}
+\end{table}
+
+%----------------------------------------------------------------------------------
+
+\section{Introduction}
+
+\subsection{Purpose of the Document}
+This Software Requirement Specification (SRS) describes the requirements for
+EagleNav, a mobile app that helps students navigate the California State
+University, Los Angeles (Cal State LA) campus. It explains what the software is
+expected to do, how users will interact with it, which other systems it
+communicates with, and the legal and ethical issues the team must consider.
+
+This is version 1.0 of the SRS and covers the goals of Snapshot 1. The document
+will be updated at each snapshot as new features are added.
+
+\subsection{Intended Audience}
+This document is intended for:
+\begin{itemize}
+  \item \textbf{Developers}, who will use it to understand how the app should
+  behave and which systems it connects to.
+  \item \textbf{Testers}, who will use it to write TestRail test cases.
+  \item \textbf{Project managers and the instructor}, who will use it to review
+  the scope and progress of the project.
+  \item \textbf{OSD staff}, who will use it to check that the app meets the
+  needs of their students.
+\end{itemize}
+Readers who only need a summary of the app should read Section 1. Developers
+and testers should focus on Section 2. Anyone who handles user data or runs
+user testing should read Section 3.
+
+\subsection{Overview of the Software}
+EagleNav is a Flutter app for Android and iOS built with the Office for
+Students with Disabilities (OSD). Its main users are students who are blind or
+have low vision. Students with mobility needs and the rest of the campus
+community can also use it. The app is designed so that a user can rely on it
+without needing to see the screen.
+
+A user opens the app, searches for a campus building or landmark by typing or
+speaking, hears a short summary of the route, and starts navigation. The app
+then guides the user to the closest accessible entrance of the building. It
+gives directions relative to the user's body (for example, ``slightly to your
+right'') through its own voice and through vibration patterns. The phone's
+camera can detect obstacles in the user's path. Inside King Hall, where GPS
+cannot tell floors or hallways apart, the user scans QR codes placed where
+hallways meet, and the app announces where the user is.
+
+The system has three parts:
+\begin{itemize}
+  \item \textbf{On the phone:} the Flutter app, which handles search, the map,
+  spoken and vibration guidance, compass direction, obstacle detection, and QR
+  scanning.
+  \item \textbf{Online:} a Valhalla routing server that calculates walking
+  routes from campus OpenStreetMap data. It currently runs in Docker on a
+  developer's computer and is reached through a Cloudflare Tunnel. The goal is
+  to move it to an always-on cloud server.
+  \item \textbf{On campus:} printed QR codes in King Hall that tell the app
+  where the user is indoors.
+\end{itemize}
+
+EagleNav covers the Cal State LA main campus only. Indoor navigation is limited
+to King Hall for this project. The app does not replace a white cane, a guide
+dog, or orientation and mobility training.
+
+This project continues a working prototype built by the previous senior design
+team. For Snapshot 1, the focus is on restoring a stable routing server,
+improving the interface for screen reader users, improving obstacle detection,
+and starting indoor navigation in King Hall.
+
+%----------------------------------------------------------------------------------
+
+\section{External Interface Requirements}
+
+\subsection{User Interface}
+The interface is based on feedback from OSD and its students. Every screen
+uses the same bottom tabs, large buttons, large text, and a spoken label for
+every button. The app works with the phone's screen reader (TalkBack on
+Android and VoiceOver on iOS) and does not use gestures that screen readers
+already use, such as double-tap. Compared to the previous version, the Events
+tab was removed to keep the app focused on navigation, and the Profile tab was
+renamed Settings.
+
+\subsubsection{Main Screens}
+\begin{table}[H]
+\centering
+\renewcommand{\arraystretch}{1.3}
+\begin{tabular}{|p{3.5cm}|p{10.5cm}|}
+\hline
+\textbf{Screen} & \textbf{What the User Sees and Does} \\
+\hline
+Home (Map) & Campus map, search bar, search results, route summary, and a
+``Start Navigation'' button. \\
+\hline
+Navigation View & Current direction, distance, a ``Recalculating'' banner that
+does not cover the directions, a heading button, and a landmark button. \\
+\hline
+Favorites & Saved places the user can navigate to with one tap. \\
+\hline
+Alerts & Campus notices that affect walking routes. \\
+\hline
+Settings & Text size, voice, vibration, and color options. \\
+\hline
+Emergency & One-tap calls to campus security and OSD, and a ``Call 911''
+button. \\
+\hline
+QR Scan Screen & Camera view for indoor QR codes. It only closes when the user
+presses ``Done'', so it cannot be closed by accident. \\
+\hline
+\end{tabular}
+\end{table}
+
+\subsubsection{How a User Interacts with EagleNav}
+\begin{enumerate}
+  \item When the app opens, it shows the campus map, selects the search bar, and
+  says ``Search for a destination''.
+  \item The user types or speaks the name of a building or landmark, then picks
+  a result from the list or taps a building on the map.
+  \item The app shows and reads out a route summary with the distance, travel
+  time, and entrance name.
+  \item The user presses ``Start Navigation''. The app helps the user face the
+  right direction, then guides them onto the nearest walking path.
+  \item The app reads each direction aloud and uses different vibration patterns
+  for left, right, straight, wrong way, warnings, and arrival. Urgent messages,
+  like ``turn now'' or a danger warning, interrupt less urgent ones.
+  \item If the user goes off the route, the app recalculates it automatically.
+  \item At any time, the user can press the landmark button to hear which
+  buildings are nearby.
+  \item When the user is within 8 meters of the entrance, the app announces
+  arrival and says which direction the entrance is.
+  \item Inside King Hall, the user opens the QR Scan screen and scans a code.
+  The app says where the user is, or asks them to try again if the scan did
+  not work.
+\end{enumerate}
+
+\subsection{Software Interfaces}
+EagleNav communicates with the following systems, services, and libraries:
+
+\begin{table}[H]
+\centering
+\renewcommand{\arraystretch}{1.3}
+\begin{tabular}{|p{3.8cm}|p{10.2cm}|}
+\hline
+\textbf{System / Interface} & \textbf{How EagleNav Communicates With It} \\
+\hline
+Valhalla Routing API & The app sends an HTTPS request with the user's location
+and the destination entrance. Valhalla returns a walking route with turn
+directions. Routes prefer sidewalks, avoid alleys and tunnels, and exclude
+unpaved paths. \\
+\hline
+OpenStreetMap (OSM) & Provides the campus map and walking paths. The campus
+data is converted into route tiles that Valhalla uses. \\
+\hline
+Cloudflare Tunnel & Currently gives phones a secure HTTPS address to reach the
+Valhalla server running on a developer's computer. \\
+\hline
+Docker & Runs the Valhalla server in a container so it works the same on a
+local computer and on a cloud server. \\
+\hline
+Google Maps Flutter Plugin & Displays the campus map inside the app. \\
+\hline
+buildings.json & A data file inside the app that stores the location of each
+building's accessible entrances. \\
+\hline
+Text-to-Speech (TTS) & The app uses the phone's speech engine for its own
+voice, separate from the screen reader. \\
+\hline
+TalkBack / VoiceOver & The phone's screen readers. Every button in the app has
+a label that they can read. \\
+\hline
+Phone Sensors & GPS gives the user's location, and the compass gives the
+direction the user is facing. These are read through Flutter plugins. \\
+\hline
+Camera and Machine Learning Models & The camera feeds images to a YOLO object
+detection model and a segmentation model (based on ADE20K) that run on the
+phone to find obstacles and walkways. LiDAR is used on phones that have it. \\
+\hline
+QR Scanner Library & Reads the indoor QR codes in King Hall through the camera
+and returns a location ID. \\
+\hline
+Phone Dialer & The Emergency buttons use the phone's dialer to call campus
+security, OSD, or 911. \\
+\hline
+\end{tabular}
+\end{table}
+
+Obstacle detection, speech, the compass, and QR scanning all run on the phone
+and do not need an internet connection. Only route requests need internet.
+
+%----------------------------------------------------------------------------------
+
+\section{Legal and Ethical Considerations}
+
+\subsection{Data Storage and Privacy Considerations}
+EagleNav handles location data and camera images, which are both sensitive.
+The team will follow these rules:
+\begin{itemize}
+  \item \textbf{Location data:} The user's location is sent to the routing
+  server only to create a route. The server should not save location history
+  or link requests to a person. All requests use HTTPS so they cannot be read
+  by others.
+  \item \textbf{Camera images:} Images used for obstacle detection are
+  processed on the phone and are not saved or uploaded.
+  \item \textbf{Settings and favorites:} Saved only on the user's phone, not on
+  a server.
+  \item \textbf{No accounts:} The app does not require the user to create an
+  account or enter personal information.
+  \item \textbf{Training photos:} The team's data collection tool may capture
+  other people in photos. Photos should only be taken in public areas, faces
+  should be avoided or blurred, and the photos should be stored where only the
+  team can access them.
+  \item \textbf{Secrets:} Passwords and API keys must not be put in the GitHub
+  repository.
+\end{itemize}
+
+\subsection{Legal and Ethical Issues}
+\textbf{User consent.} The app must ask for permission before using the
+user's location, camera, or microphone, and explain why each one is needed.
+Students who take part in user testing should agree to it, know they can stop
+at any time, and have a team member with them during tests on campus.
+
+\textbf{Data protection.} Information that OSD students share in interviews
+and testing is private and may involve their disability. Notes should not
+include names or medical details, and results should be reported without
+identifying anyone.
+
+\textbf{User safety.} The biggest risk is that the app gives a wrong direction
+or misses an obstacle and a user gets hurt. The app must be presented as a
+helper, not a replacement for a cane, a guide dog, or mobility training, and
+this should be stated when the app is first opened. Every change to routing or
+obstacle detection should be tested on campus before students rely on it.
+
+\textbf{Trusting the detector.} Machine learning models can miss obstacles,
+especially in situations they were not trained on. The app should not suggest
+that a path is clear just because no obstacle was announced.
+
+\textbf{Accessibility laws.} Since the app is made for students with
+disabilities at a public university, it should follow the Americans with
+Disabilities Act (ADA), Section 508, and the CSU Accessible Technology
+Initiative.
+
+\textbf{Licenses.} OpenStreetMap data must be credited in the app under its
+Open Database License (ODbL). The licenses for Valhalla, YOLO, and the ADE20K
+dataset must also be followed.
+
+\textbf{Cost and fairness.} Many accessible navigation apps require a paid
+subscription. EagleNav should stay free for students, and its main features
+should work on common phones, not only expensive ones with LiDAR.
+
+%----------------------------------------------------------------------------------
+
+\section*{Glossary}
+\addcontentsline{toc}{section}{Glossary}
+
+\begin{table}[H]
+\centering
+\renewcommand{\arraystretch}{1.3}
+\begin{tabular}{|p{3cm}|p{11cm}|}
+\hline
+\textbf{Acronym} & \textbf{Meaning} \\
+\hline
+ADA & Americans with Disabilities Act \\
+\hline
+API & Application Programming Interface \\
+\hline
+CSU & California State University \\
+\hline
+GPS & Global Positioning System \\
+\hline
+HTTPS & Hypertext Transfer Protocol Secure \\
+\hline
+JSON & JavaScript Object Notation (a file format for storing data) \\
+\hline
+LiDAR & Light Detection and Ranging (a depth sensor on some phones) \\
+\hline
+ML & Machine Learning \\
+\hline
+ODbL & Open Database License \\
+\hline
+OSD & Office for Students with Disabilities \\
+\hline
+OSM & OpenStreetMap \\
+\hline
+QR & Quick Response (a type of printed barcode) \\
+\hline
+SRS & Software Requirement Specification \\
+\hline
+TTS & Text-to-Speech \\
+\hline
+UI & User Interface \\
+\hline
+YOLO & You Only Look Once (an object detection model) \\
+\hline
+\end{tabular}
+\end{table}
+
+\end{document}

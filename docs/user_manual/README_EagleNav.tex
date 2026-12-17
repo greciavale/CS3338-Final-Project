@@ -1,0 +1,165 @@
+\documentclass[11pt]{article}
+
+% Packages
+\usepackage[a4paper,margin=1in]{geometry}
+\usepackage{hyperref}
+\usepackage{parskip}
+\usepackage{titlesec}
+\usepackage{enumitem}
+
+%----------------------------------------------------------------------------------
+
+% Formatting tweaks
+\titleformat{\section}{\large\bfseries}{\thesection}{1em}{}
+\titleformat{\subsection}{\normalsize\bfseries}{\thesubsection}{1em}{}
+\setlist[itemize]{leftmargin=1.5em}
+
+\title{User Manual / README\\EagleNav: Accessible Campus Navigation for Cal State LA}
+\author{Group 2}
+\date{December 2026}
+
+\begin{document}
+\maketitle
+
+%----------------------------------------------------------------------------------
+
+\section{Project Overview}
+
+EagleNav is a software project focused on the design and development of a mobile navigation app for Android and iOS that helps students move around the Cal State LA campus. The app is built for students registered with the Office for Students with Disabilities (OSD), especially students who are blind or have low vision, and is modeled on the EagleNav senior design project.
+
+The app is designed so that a user can rely on it without looking at the screen. Instead of depending on visual maps and signs, EagleNav guides users to the closest accessible entrance of a building through spoken directions and vibration patterns, warns about obstacles using the phone's camera, and identifies the user's location inside King Hall through QR codes.
+
+%----------------------------------------------------------------------------------
+
+\section{JIRA Link}
+
+The project tasks, sprint planning, progress tracking, and team coordination were managed through Jira. Jira was used to assign responsibilities across the outdoor navigation, UI/UX, indoor navigation, and computer vision teams, organize snapshot objectives, document feature progress, and track possible bugs or areas of weakness that could later be used for TestRail test cases.
+
+\textbf{Jira Board Link:} \url{https://cs3338group2.atlassian.net/jira/software/projects/SCRUM/boards/1}
+
+%----------------------------------------------------------------------------------
+
+\section{Project Objective}
+
+The objective of this project is to design an accessible navigation app that helps OSD students travel across campus independently and safely. The app is intended to generate walking routes that end at accessible building entrances, give directions relative to the user's body, warn about obstacles before the user reaches them, and help users find their way inside King Hall.
+
+From a software engineering perspective, the project focuses on defining the app architecture, user interface, routing workflow, requirements, testing strategy, and development environment. The documentation in this repository explains how the system is expected to operate, how users would interact with it, and how the project would be managed through GitHub, Jira, Docker, TestRail, and LaTeX documentation.
+
+%----------------------------------------------------------------------------------
+
+\section{Why This Software Matters}
+
+Regular map apps are imprecise on campus, sometimes take students the long way, and rarely route to a specific accessible entrance. OSD students have been injured by obstacles they had no warning about, and objects like benches and tables are often moved. Inside buildings such as King Hall, GPS cannot tell floors or hallways apart, and many accessible navigation apps require a paid subscription.
+
+This project addresses those issues by providing a free, campus-specific tool that works with screen readers and delivers every instruction through voice and vibration. EagleNav can reduce the need for inside knowledge of campus, help students avoid hazards, and give them more independence when traveling to class.
+
+%----------------------------------------------------------------------------------
+
+\section{Features}
+
+The following features describe the intended functionality of EagleNav:
+
+\begin{itemize}
+    \item Campus search by typing or speaking, with results that update as the user types.
+    \item Accessible walking routes from a Valhalla routing server that prefer sidewalks and avoid alleys, tunnels, and unpaved paths.
+    \item Routing to the closest accessible entrance of a building instead of its center.
+    \item Turn-by-turn spoken guidance using body-relative directions such as ``slightly to your right''.
+    \item Distinct vibration patterns for left, right, straight, wrong way, warnings, and arrival.
+    \item An Orientation Coach that helps the user face the right way before walking, and a Landmark Service that announces nearby buildings.
+    \item Camera-based obstacle detection that runs on the phone and warns about objects in the walking path.
+    \item QR code scanning inside King Hall that announces the user's floor, hallway, and nearby rooms.
+    \item Full TalkBack and VoiceOver support, large text, and large touch targets.
+    \item An Emergency tab with one-tap calls to campus security, OSD, and 911.
+\end{itemize}
+
+These features are designed to support blind and low-vision students first, while still being useful for students with mobility needs and the wider campus community.
+
+%----------------------------------------------------------------------------------
+
+\section{User Workflow}
+
+The expected user workflow begins when the student opens EagleNav. The app shows the campus map, selects the search bar, and announces ``Search for a destination''. The user types or speaks the name of a building or landmark and picks it from the list. The app reads a route summary with the distance, travel time, and entrance name, and the user presses Start Navigation.
+
+The Orientation Coach then helps the user face the right direction, and the app guides them onto the nearest walking path. During the trip, the app reads each direction aloud, plays vibration patterns, warns about obstacles, and recalculates the route if the user goes off path. When the user is close to the entrance, the app announces arrival and says which direction the entrance is. Inside King Hall, the user can open the QR Scan screen and scan a code on the wall to hear where they are.
+
+%----------------------------------------------------------------------------------
+
+\section{How to Access or Use the Project}
+
+This repository contains the project documentation, planning artifacts, testing materials, and development environment specifications for EagleNav. The project is organized as a software engineering deliverable and includes the documents required to describe the system design, requirements, testing process, user manual, workflow, and project snapshots.
+
+To access the project materials, users should clone or download the GitHub repository and review the documentation folders. The primary documents include the Software Requirement Specification, Software Design Document, Design Specification, Snapshot Objectives, TestRail reports, workflow diagram, Docker configuration, and README/User Manual.
+
+\begin{verbatim}
+git clone https://github.com/greciavale/CS3338-Final-Project.git
+cd CS3338-Final-Project
+\end{verbatim}
+
+The mobile app itself is represented through design and planning documentation. The Docker configuration describes the expected app build, routing server, documentation, and testing services, while the LaTeX files provide the formal project documents used for submission.
+
+%----------------------------------------------------------------------------------
+
+\section{Repository Structure}
+
+The repository is organized to separate documentation, testing materials, workflow diagrams, mock source files, and development environment files.
+
+\begin{verbatim}
+CS3338-Final-Project/
+|-- README.md
+|-- docker-compose.yml
+|-- repo-location.txt
+|-- app/
+|-- src/
+|-- tests/
+|-- docs/
+|   |-- Design_Specification/
+|   |-- TestRunResults/
+|   |-- snapshot_objectives/
+|   |-- software_design_document/
+|   |-- software_requirement_specification/
+|   |-- user_manual/
+|   |-- workflow_diagram/
+\end{verbatim}
+
+Each folder supports a specific part of the software engineering workflow. The documentation folders describe the product requirements and architecture, the TestRunResults folder contains quality assurance reports, the src folder outlines the planned app modules, and the Docker file outlines the expected development environment.
+
+%----------------------------------------------------------------------------------
+
+\section{Tools Used}
+
+The project uses the following tools as part of the software engineering workflow:
+
+\begin{itemize}
+    \item \textbf{GitHub:} Stores project documentation, version history, branches, commits, and pull requests.
+    \item \textbf{Jira:} Tracks sprint tasks, team responsibilities, feature progress, and potential bugs.
+    \item \textbf{Docker:} Defines the expected services for the Flutter build environment, the Valhalla routing server and Cloudflare Tunnel, LaTeX documentation building, and mock testing.
+    \item \textbf{TestRail:} Organizes test cases and test run summaries for project snapshots.
+    \item \textbf{LaTeX:} Produces formal project documents such as the SRS, SDD, Design Specification, User Manual, and Snapshot Objectives.
+    \item \textbf{Flutter:} Serves as the framework for the planned Android and iOS app.
+    \item \textbf{Valhalla and OpenStreetMap:} Provide the routing engine and campus map data used to create walking routes.
+\end{itemize}
+
+%----------------------------------------------------------------------------------
+
+\section{Snapshot Roadmap}
+
+The project is divided into four snapshots to show the progression of the software design and planning process.
+
+\begin{itemize}
+    \item \textbf{Snapshot 1:} Establish the base project scope, architecture, documentation structure, workflow diagram, team responsibilities, routing server setup, and screen reader improvements.
+    \item \textbf{Snapshot 2:} Add indoor navigation in King Hall with QR codes, then update the SRS, SDD, design specification, user manual, workflow, Jira tasks, and TestRail cases.
+    \item \textbf{Snapshot 3:} Add path-aware obstacle avoidance and left/right audio cues, then update all affected documentation and testing materials.
+    \item \textbf{Snapshot 4:} Finalize documentation, complete testing summaries, document project limitations, and describe future work such as Bluetooth beacons, more indoor buildings, and class schedule routing.
+\end{itemize}
+
+%----------------------------------------------------------------------------------
+
+\section{Limitations and Future Work}
+
+The current project focuses on the planned design and documentation of EagleNav. Future work would include implementing the full Flutter app, hosting the routing server on an always-on cloud server, training the obstacle detection model on more campus images, and testing the app with OSD students on real routes.
+
+EagleNav is a helper and does not replace a cane, a guide dog, or orientation and mobility training. Additional future improvements may include Bluetooth beacons at landmarks, indoor navigation in more buildings, Cane Mode and Guide Dog Mode profiles, class schedule routing, live construction alerts, and a Safe Walk feature.
+
+%----------------------------------------------------------------------------------
+
+\end{document}

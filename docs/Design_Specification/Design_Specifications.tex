@@ -1,0 +1,428 @@
+\documentclass{article}
+\setlength{\headheight}{14.5pt}
+\usepackage{geometry}
+\usepackage{float}
+\usepackage{fancyhdr}
+\usepackage{graphicx}
+\usepackage[hidelinks]{hyperref}
+\usepackage{array}
+\usepackage{longtable}
+
+\geometry{a4paper, margin=1in}
+
+\setcounter{tocdepth}{1}
+\renewcommand{\contentsname}{Contents}
+
+\title{EagleNav \\ Accessible Campus Navigation for Cal State LA \\ Design Specification}
+\author{Group 2}
+\date{December 2026}
+
+\pagestyle{fancy}
+\fancyhead[L]{EagleNav Design Spec}
+\fancyhead[C]{}
+\fancyhead[R]{Page \thepage}
+
+\begin{document}
+
+\begin{titlepage}
+\maketitle
+\thispagestyle{empty}
+\end{titlepage}
+
+\thispagestyle{empty}
+\tableofcontents
+\newpage
+
+This Design Specification provides a concise breakdown of the major parts, modules, tools, and components planned for the \textit{EagleNav: Accessible Campus Navigation for Cal State LA} project. It expands on the Software Design Document (SDD) by describing how each planned part of the app is organized, what each component is responsible for, and how the user interacts with the system while navigating campus.
+
+% ----------------------------------------------------------
+\section{System Parts and Modules}
+
+\subsection{Search and Destination Module (SDM)}
+
+\subsubsection*{Purpose}
+The Search and Destination Module lets the user find a campus building or landmark and select it as a destination. When the app opens, the search bar is selected automatically and the app announces ``Search for a destination'' so that a user relying on a screen reader can begin right away.
+
+\subsubsection*{Components / Tools Used}
+\begin{itemize}
+    \item Search bar with typed and spoken input
+    \item Speech-to-text for voice search
+    \item Search results list that updates as the user types
+    \item Tappable buildings on the campus map
+\end{itemize}
+
+\subsubsection*{Inputs and Outputs}
+\begin{itemize}
+    \item \textbf{Inputs:} typed or spoken building name, map taps
+    \item \textbf{Outputs:} selected destination building
+\end{itemize}
+
+
+\subsection{Route Request Module (RRM)}
+
+\subsubsection*{Purpose}
+The Route Request Module communicates with the Valhalla routing server to generate an accessible walking route. It routes to the closest accessible entrance of the selected building rather than to the center of the building, using entrance locations stored in the app.
+
+\subsubsection*{Components / Tools Used}
+\begin{itemize}
+    \item buildings.json entrance data
+    \item HTTPS client for route requests
+    \item Valhalla pedestrian costing (prefer sidewalks, avoid alleys and tunnels, exclude unpaved paths)
+    \item Cloudflare Tunnel address for the routing server
+\end{itemize}
+
+\subsubsection*{Inputs and Outputs}
+\begin{itemize}
+    \item \textbf{Inputs:} user's GPS location, selected destination entrance
+    \item \textbf{Outputs:} walking route, turn instructions, total distance, estimated travel time
+\end{itemize}
+
+
+\subsection{Navigation Guidance Engine (NGE)}
+
+\subsubsection*{Purpose}
+The Navigation Guidance Engine is the core of the app. It tracks the user's progress along the route, decides when to announce each turn, recalculates the route if the user goes off path, and detects arrival at the entrance. Navigation starts in two phases: first the user is guided onto the nearest walking path, then standard turn-by-turn guidance begins.
+
+\subsubsection*{Components / Tools Used}
+\begin{itemize}
+    \item GPS location tracking
+    \item Two-phase navigation start
+    \item Heading-aware off-route detection based on consecutive GPS readings
+    \item Automatic rerouting
+    \item Arrival detection within 8 meters of the entrance
+\end{itemize}
+
+\subsubsection*{Inputs and Outputs}
+\begin{itemize}
+    \item \textbf{Inputs:} walking route, GPS location, compass heading
+    \item \textbf{Outputs:} body-relative directions, reroute requests, arrival announcement
+\end{itemize}
+
+
+\subsection{Compass and Orientation Module (COM)}
+
+\subsubsection*{Purpose}
+The Compass and Orientation Module provides a stable heading so that every direction can be given relative to the user's body, such as ``slightly to your right'' or ``behind you''. It includes the Orientation Coach, which helps the user face the route before they start walking.
+
+\subsubsection*{Components / Tools Used}
+\begin{itemize}
+    \item Compass Service that smooths magnetometer readings and rejects spikes
+    \item Orientation Coach that runs at the start of every route
+    \item Heading button on the navigation screen
+\end{itemize}
+
+\subsubsection*{Inputs and Outputs}
+\begin{itemize}
+    \item \textbf{Inputs:} raw compass readings, bearing of the first route segment
+    \item \textbf{Outputs:} smoothed heading, coaching phrases until the user is within 15 degrees of the route
+\end{itemize}
+
+
+\subsection{Landmark Service Module (LSM)}
+
+\subsubsection*{Purpose}
+The Landmark Service Module announces nearby campus buildings when the user asks. Students told the team they use landmarks to find their way, so this module works whether or not navigation is active.
+
+\subsubsection*{Components / Tools Used}
+\begin{itemize}
+    \item Landmark button
+    \item Campus building location data
+    \item Distance and direction calculation
+\end{itemize}
+
+\subsubsection*{Inputs and Outputs}
+\begin{itemize}
+    \item \textbf{Inputs:} user's location and heading
+    \item \textbf{Outputs:} names, body-relative directions, and distances of buildings within 50 meters
+\end{itemize}
+
+
+\subsection{Speech and Haptic Feedback Module (SHFM)}
+
+\subsubsection*{Purpose}
+The Speech and Haptic Feedback Module delivers every instruction through voice and vibration so the user does not need to look at the screen. The app uses its own voice, separate from TalkBack and VoiceOver, so it does not interrupt other accessibility tools.
+
+\subsubsection*{Components / Tools Used}
+\begin{itemize}
+    \item Text-to-speech engine
+    \item Message priority system (urgent cues interrupt other messages)
+    \item Vibration patterns for turns, wrong way, warnings, and arrival
+    \item Voice controls for speech speed, stop, and repeat
+\end{itemize}
+
+\subsubsection*{Inputs and Outputs}
+\begin{itemize}
+    \item \textbf{Inputs:} directions, obstacle warnings, scan results, user settings
+    \item \textbf{Outputs:} spoken messages, vibration patterns
+\end{itemize}
+
+
+\subsection{Obstacle Detection Module (ODM)}
+
+\subsubsection*{Purpose}
+The Obstacle Detection Module uses the phone's camera to warn users about objects in their path. OSD students have been injured by obstacles they had no warning about, and objects such as benches and tables are often moved. All processing runs on the phone, and camera images are not saved or uploaded.
+
+\subsubsection*{Components / Tools Used}
+\begin{itemize}
+    \item Phone camera and LiDAR (where available)
+    \item YOLO object detection model
+    \item Segmentation model trained on campus images (based on ADE20K)
+    \item Direction estimate (left, ahead, right)
+\end{itemize}
+
+\subsubsection*{Inputs and Outputs}
+\begin{itemize}
+    \item \textbf{Inputs:} camera frames, depth data when available
+    \item \textbf{Outputs:} obstacle warnings with direction
+\end{itemize}
+
+
+\subsection{Indoor QR Wayfinding Module (IQWM)}
+
+\subsubsection*{Purpose}
+The Indoor QR Wayfinding Module tells the user where they are inside King Hall, where GPS cannot tell floors or hallways apart. Printed QR codes are placed at a consistent height where hallways meet or wings branch off.
+
+\subsubsection*{Components / Tools Used}
+\begin{itemize}
+    \item Printed QR codes in King Hall
+    \item QR scanner library
+    \item King Hall location data file
+    \item QR Scan screen with a Done button
+\end{itemize}
+
+\subsubsection*{Inputs and Outputs}
+\begin{itemize}
+    \item \textbf{Inputs:} scanned QR code ID
+    \item \textbf{Outputs:} spoken location (building, floor, hallway, nearby rooms), success or retry feedback
+\end{itemize}
+
+
+\subsection{Emergency Assistance Module (EAM)}
+
+\subsubsection*{Purpose}
+The Emergency Assistance Module gives fast access to help. Calls are placed with one tap and no extra confirmation screens.
+
+\subsubsection*{Components / Tools Used}
+\begin{itemize}
+    \item Emergency tab
+    \item Call Campus Security, Call OSD, and Call 911 buttons
+    \item Phone dialer
+\end{itemize}
+
+\subsubsection*{Inputs and Outputs}
+\begin{itemize}
+    \item \textbf{Inputs:} button tap
+    \item \textbf{Outputs:} outgoing phone call
+\end{itemize}
+
+
+\subsection{Error Handling and Validation Module (EHVM)}
+
+\subsubsection*{Purpose}
+The Error Handling and Validation Module manages failures such as an unreachable routing server, missing GPS, unreliable compass readings, and failed scans. The app is designed to fail safely by telling the user out loud what went wrong instead of staying silent.
+
+\subsubsection*{Components / Tools Used}
+\begin{itemize}
+    \item Spoken error messages
+    \item Permission checks for location, camera, and microphone
+    \item Retry prompts
+    \item Safe defaults when settings cannot be loaded
+\end{itemize}
+
+\subsubsection*{Inputs and Outputs}
+\begin{itemize}
+    \item \textbf{Inputs:} system errors, failed requests, denied permissions
+    \item \textbf{Outputs:} spoken warnings, retry prompts, default settings
+\end{itemize}
+
+% ----------------------------------------------------------
+\section{Directory Structure}
+
+The project repository is organized to support documentation, planning, testing, and mock development artifacts. Since this project focuses on software engineering documentation and workflow, the directory structure separates design documents, requirements, user documentation, testing artifacts, and mock app resources.
+
+\subsection{Root Directory}
+The root directory contains the main project README, Docker configuration, and top-level folders for documentation and mock app resources.
+
+\begin{itemize}
+    \item \texttt{README.md} -- Provides the project overview, objective, features, development status, and Jira link.
+    \item \texttt{docker-compose.yml} -- Defines the planned app build, routing server, documentation, and testing environments.
+    \item \texttt{repo-location.txt} -- Contains the GitHub repository link.
+    \item \texttt{docs/} -- Stores all project documentation.
+    \item \texttt{app/} -- Represents the planned location of the Flutter app project.
+    \item \texttt{src/} -- Contains placeholder Dart files that describe the planned app modules.
+    \item \texttt{tests/} -- Represents the planned testing environment.
+\end{itemize}
+
+\subsection{Documentation Directory}
+The \texttt{docs/} directory contains the major documents required for the project.
+
+\begin{itemize}
+    \item \texttt{software\_design\_document/} -- Contains the Software Design Document.
+    \item \texttt{software\_requirement\_specification/} -- Contains the Software Requirement Specification.
+    \item \texttt{Design\_Specification/} -- Contains this design specification document.
+    \item \texttt{user\_manual/} -- Contains the user manual and usage explanation.
+    \item \texttt{snapshot\_objectives/} -- Contains objective and reflection documents for each snapshot.
+    \item \texttt{TestRunResults/} -- Contains TestRail test run reports for each snapshot.
+    \item \texttt{workflow\_diagram/} -- Contains the high-level project workflow diagram.
+\end{itemize}
+
+\subsection{Mock App Directory}
+The \texttt{app/} directory represents where the Flutter project would be stored in a future development phase. The \texttt{src/} directory contains placeholder files for each planned module, along with a \texttt{pubspec.yaml} file listing the expected Flutter dependencies.
+
+% ----------------------------------------------------------
+\section{Tools and Technologies}
+
+This section provides a concise breakdown of the tools and technologies used or planned for the project.
+
+\subsection{Flutter and Dart}
+Flutter is the framework used to build EagleNav for both Android and iOS from one codebase. Dart is the programming language used by Flutter.
+
+\subsection{Valhalla Routing Engine}
+Valhalla is an open-source routing engine that calculates walking routes from OpenStreetMap data. It runs in a Docker container and is configured to prefer sidewalks and avoid alleys, tunnels, and unpaved paths.
+
+\subsection{OpenStreetMap}
+OpenStreetMap provides the campus map and custom walking paths. The campus data is converted into route tiles that Valhalla uses.
+
+\subsection{Cloudflare Tunnel}
+Cloudflare Tunnel gives phones a secure HTTPS address to reach the routing server without opening ports on a computer or the campus network.
+
+\subsection{TalkBack and VoiceOver}
+TalkBack (Android) and VoiceOver (iOS) are the built-in screen readers. Every control in EagleNav has a spoken label so it can be used with either one.
+
+\subsection{Docker}
+Docker is used to define a consistent development environment. The Docker Compose file describes services such as the Flutter build environment, the Valhalla routing server, the Cloudflare Tunnel, a LaTeX documentation builder, and a mock testing environment.
+
+\subsection{LaTeX}
+LaTeX is used to write and format formal project documents such as the SDD, SRS, Design Specification, Snapshot Objectives, and User Manual.
+
+\subsection{GitHub}
+GitHub is used for version control, document storage, branch management, pull requests, and project collaboration.
+
+\subsection{Jira}
+Jira is used for sprint planning, task assignment, bug tracking, and progress documentation across each project snapshot.
+
+\subsection{TestRail}
+TestRail is used to organize test cases and test run reports for snapshot checkpoints. TestRail cases are used to verify planned behavior such as route generation, spoken guidance, screen reader support, obstacle warnings, QR scanning, and error handling.
+
+% ----------------------------------------------------------
+\section{User Interface Summary}
+
+The app user interface is designed so that a blind or low-vision student can use it without looking at the screen. Every screen shares the same bottom tabs, uses large text and touch targets, and has a spoken label for every control.
+
+\subsection{Main Tabs}
+The bottom tab bar appears on every screen.
+
+\begin{itemize}
+    \item \textbf{Home (Map):} Campus map, search bar, search results, and route summary.
+    \item \textbf{Favorites:} Saved places that can be navigated to with one tap.
+    \item \textbf{Alerts:} Campus notices that affect walking routes.
+    \item \textbf{Settings:} Text size, speech speed, vibration, and color options. Renamed from Profile in the previous version.
+    \item \textbf{Emergency:} One-tap calls to campus security, OSD, and 911.
+\end{itemize}
+
+\subsection{Navigation Controls}
+The navigation screen appears after the user presses Start Navigation.
+
+\begin{itemize}
+    \item \textbf{Current Direction:} Shows and reads the next instruction.
+    \item \textbf{Distance:} Shows the distance to the next turn and to the destination.
+    \item \textbf{Recalculating Banner:} Appears when the route is being updated, placed so it does not cover the directions.
+    \item \textbf{Heading Button:} Announces which way the user is facing.
+    \item \textbf{Landmark Button:} Announces nearby buildings.
+\end{itemize}
+
+\subsection{QR Scan Screen}
+The QR Scan screen is used inside King Hall.
+
+\begin{itemize}
+    \item \textbf{Camera View:} Reads QR codes on the wall.
+    \item \textbf{Scan Feedback:} Says whether the scan worked or asks the user to try again.
+    \item \textbf{Done Button:} The only way to close the screen, so it cannot be closed by accident.
+\end{itemize}
+
+% ----------------------------------------------------------
+\section{Processing Workflow}
+
+The processing workflow describes how data moves through the app during a trip.
+
+\begin{enumerate}
+    \item The user opens EagleNav and hears ``Search for a destination''.
+    \item The user types or speaks a building name and picks a result.
+    \item The Route Request Module finds the closest accessible entrance in buildings.json.
+    \item The app sends the user's location and the entrance to the Valhalla server over HTTPS.
+    \item The Valhalla server returns an accessible walking route.
+    \item The app reads the route summary, and the user presses Start Navigation.
+    \item The Orientation Coach helps the user face the first route segment.
+    \item The Navigation Guidance Engine gives turn-by-turn directions through speech and vibration.
+    \item The Obstacle Detection Module warns about objects in the walking path.
+    \item The app recalculates the route if the user goes off path.
+    \item The app announces arrival and the direction of the entrance.
+    \item Inside King Hall, the user scans a QR code to hear their location.
+\end{enumerate}
+
+% ----------------------------------------------------------
+\section{Feedback Summary}
+
+\begin{longtable}{|p{1.6in}|p{4.2in}|}
+\hline
+\textbf{Event} & \textbf{Speech and Vibration Response} \\
+\hline
+Turn left / right & Spoken body-relative direction and a distinct left or right vibration pattern. \\
+\hline
+Continue straight & Spoken confirmation and a straight vibration pattern. \\
+\hline
+Wrong way & Spoken warning, wrong-way vibration pattern, and automatic reroute. \\
+\hline
+Obstacle ahead & Urgent spoken warning with direction (left, ahead, right) that interrupts other messages. \\
+\hline
+Arrival & Spoken arrival message with the direction of the entrance and an arrival vibration pattern. \\
+\hline
+QR scan & Spoken location on success, or a retry message and vibration on failure. \\
+\hline
+\end{longtable}
+
+% ----------------------------------------------------------
+\section{Error Handling Summary}
+
+\begin{longtable}{|p{2.1in}|p{3.7in}|}
+\hline
+\textbf{Condition} & \textbf{System Response} \\
+\hline
+Routing server unreachable & Say that a route cannot be created right now and suggest trying again. \\
+\hline
+No GPS signal & Tell the user that location is unavailable and pause guidance. \\
+\hline
+Unreliable compass reading & Ask the user to hold the phone flat and move away from metal objects. \\
+\hline
+Location permission denied & Explain why location is needed instead of crashing. \\
+\hline
+QR code cannot be read & Ask the user to hold the phone straight and try again. \\
+\hline
+Camera unavailable & Tell the user that obstacle detection is off and continue navigation. \\
+\hline
+Settings cannot be loaded & Use default settings and continue. \\
+\hline
+\end{longtable}
+
+% ----------------------------------------------------------
+\section{Testing Considerations}
+
+The design will be verified through TestRail test cases that validate the major parts of the app workflow. Testing will focus on whether the planned system behavior matches the requirements described in the Software Requirement Specification, and will include regular on-campus testing with OSD students.
+
+\begin{itemize}
+    \item Verify that the app opens on the map and announces ``Search for a destination''.
+    \item Verify that routes end at the closest accessible entrance.
+    \item Verify that going off route causes a reroute.
+    \item Verify that arrival is announced within 8 meters of the entrance.
+    \item Verify that every button is read correctly with TalkBack and VoiceOver.
+    \item Verify that obstacles are announced with the correct direction.
+    \item Verify that scanning a King Hall QR code announces the correct location.
+    \item Verify that an unreachable server produces a spoken error message.
+\end{itemize}
+
+% ----------------------------------------------------------
+\section{Future Design Improvements}
+
+Future versions of the app may include Bluetooth beacons at landmarks, indoor navigation in more buildings, Cane Mode and Guide Dog Mode profiles, class schedule routing, live construction and closure alerts, and a Safe Walk feature that shares the user's location with trusted contacts.
+
+\end{document}

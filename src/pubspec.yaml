@@ -1,0 +1,33 @@
+# pubspec.yaml
+#
+# Mock build configuration for the planned EagleNav Flutter app.
+# A full implementation would include the Android and iOS project folders,
+# app assets, and the on-device machine learning model files.
+
+name: eaglenav
+description: Accessible campus navigation for Cal State LA.
+version: 1.0.0
+
+environment:
+  sdk: ">=3.0.0 <4.0.0"
+
+dependencies:
+  flutter:
+    sdk: flutter
+  google_maps_flutter: any   # campus map
+  geolocator: any            # GPS location
+  flutter_compass: any       # compass heading
+  flutter_tts: any           # spoken directions
+  speech_to_text: any        # voice search
+  vibration: any             # haptic patterns
+  http: any                  # requests to the Valhalla server
+  camera: any                # camera feed for obstacle detection
+  tflite_flutter: any        # runs the YOLO and segmentation models
+  mobile_scanner: any        # indoor QR code scanning
+  shared_preferences: any    # saves settings and favorites
+  url_launcher: any          # emergency phone calls
+
+flutter:
+  assets:
+    - assets/buildings.json
+    - assets/king_hall_locations.json

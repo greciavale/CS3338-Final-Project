@@ -1,0 +1,31 @@
+# Logs
+*.log
+src/logs/
+
+# Secrets (Cloudflare tunnel token)
+.env
+
+# macOS system files
+.DS_Store
+**/.DS_Store
+
+# Temporary files
+*.tmp
+*.bak
+*.swp
+~$*
+
+# LaTeX build files
+*.aux
+*.out
+*.toc
+*.synctex.gz
+*.fls
+*.fdb_latexmk
+
+# Flutter build files
+app/build/
+app/.dart_tool/
+
+# Routing server map data
+valhalla/custom_files/*

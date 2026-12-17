@@ -1,0 +1,64 @@
+\documentclass[12pt]{article}
+\usepackage{geometry}
+\usepackage{float}
+\usepackage{fancyhdr}
+\setlength{\headheight}{14.5pt}
+\usepackage{graphicx}
+\usepackage{titling}
+\usepackage{hyperref}
+
+
+%----------------------------------------------------------------------------------
+
+\geometry{a4paper, margin=1in}
+\Urlmuskip=0mu plus 1mu
+
+\title{EagleNav: Accessible Campus Navigation for Cal State LA \\ Snapshot Objectives}
+\author{Group 2}
+\date{December 2026}
+
+\setlength{\droptitle}{6cm}
+
+\pagestyle{fancy}
+\fancyhead[L]{Snapshot Objectives}
+\fancyhead[C]{}
+\fancyhead[R]{Page \thepage}
+
+%----------------------------------------------------------------------------------
+
+\begin{document}
+
+\begin{titlepage}
+\maketitle
+\thispagestyle{empty}
+\end{titlepage}
+
+%----------------------------------------------------------------------------------
+
+\section*{Start Objective}
+
+The starting objective of EagleNav is to establish the core project scope, technical architecture, and documentation foundation for an accessible campus navigation app built for students registered with the Office for Students with Disabilities (OSD) at Cal State LA. The initial phase will define how the Flutter app communicates with the Valhalla routing server, how walking routes are generated to the closest accessible entrance of a building, and how directions are delivered to the user through speech and vibration. This snapshot will also establish the baseline requirements for screen reader support, the main screens of the app, the data the app uses (campus map data and building entrance locations), and the initial workflow from searching for a destination to arriving at a building.
+
+During this phase, the team will create the initial Software Requirement Specification, Software Design Document, Design Specification, User Manual, workflow diagram, and repository structure. The Docker environment will be documented with services for the Flutter build environment, the Valhalla routing server and its Cloudflare Tunnel, LaTeX documentation generation, and mock testing. Jira tasks will be created for the first sprint to divide responsibilities across outdoor navigation, user interface and accessibility, indoor navigation, computer vision, documentation, and testing preparation. Possible bugs and areas of weakness, such as GPS drift, compass interference, and an unreachable routing server, will also be logged in Jira for future TestRail test cases. The goal of this snapshot is to create a complete project foundation that clearly explains what EagleNav is intended to do and how the team plans to build and manage it.
+
+\section*{1st Checkpoint Objective}
+
+The primary objective for Snapshot 2 is to expand the app by adding indoor navigation inside King Hall. GPS cannot tell floors or hallways apart indoors, so this checkpoint focuses on placing QR codes where hallways meet or wings branch off, linking each code to a location record in the app, and building a QR Scan screen that announces the user's building, floor, hallway, and nearby room numbers. The feature will be documented as a core capability that lets a student who cannot see signs or room numbers confirm exactly where they are inside the building.
+
+This checkpoint will update the SRS, SDD, Design Specification, User Manual, and workflow diagram to reflect the new indoor navigation feature. New Jira tasks will be created for mapping King Hall, defining QR code placement rules, creating the location data file, building the scan-and-announce flow, and giving clear voice and vibration feedback when a scan succeeds or fails. TestRail test cases will also be added to verify that scanning a code announces the correct location, that a failed scan asks the user to try again, and that the scan screen can only be closed with the Done button. The goal of this snapshot is to show measurable progress from outdoor routing toward complete building-to-room guidance.
+
+\section*{2nd Checkpoint Objective}
+
+The primary objective for Snapshot 3 is to add path-aware obstacle avoidance and stereo audio guidance. This checkpoint focuses on improving obstacle detection by using a segmentation model trained on campus images to find walkways, walls, stairs, and the edges of obstacles, then combining that information with the route, depth estimates, and phone motion to decide which obstacles are actually in the user's walking path. A bench across the walkway should be announced before a wall running alongside it, and hazard warnings should always come before turn or alignment cues.
+
+This snapshot will also introduce left and right audio cues that tell the user which way to move to stay on the walkway, and suggestions for stepping around an obstacle when there is room to pass. The documentation will be updated to describe how the obstacle detection module works with the navigation engine and how warnings are prioritized. Additional TestRail cases will verify that obstacles are announced with the correct direction, that false warnings from shadows are reduced, that hazards interrupt other messages, and that battery use stays reasonable. The goal of this checkpoint is to move the project from basic object detection to guidance that keeps students safely on their path.
+
+\section*{Due Date Checkpoint}
+
+The primary objective of Snapshot 4, or the Due Date checkpoint, is to finalize the EagleNav project documentation and complete the remaining project artifacts. This phase will focus on reviewing and polishing the SRS, SDD, Design Specification, User Manual, Docker configuration, Jira documentation, TestRail reports, and workflow diagram. The final version of the project should present a complete software engineering plan for an accessible navigation app that guides OSD students to accessible building entrances, warns them about obstacles, and helps them find their way inside King Hall.
+
+This checkpoint will also include a reflection on completed work, remaining limitations, and future development opportunities. Future work may include Bluetooth beacons at landmarks for more precise positioning, indoor navigation in additional buildings, Cane Mode and Guide Dog Mode profiles, class schedule routing with possible Student Information System integration, live construction and closure alerts, and a Safe Walk feature that shares the user's location with trusted contacts. The final snapshot will demonstrate how the project evolved across each checkpoint and how the team used GitHub, Jira, Docker, TestRail, and LaTeX to manage the software engineering process. The goal of this final checkpoint is to deliver a professional, organized, and technically realistic project package ready for submission.
+
+%----------------------------------------------------------------------------------
+
+\end{document}

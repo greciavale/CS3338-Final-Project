@@ -1,0 +1,61 @@
+version: "3.8"
+
+services:
+  app-build-env:
+    image: ghcr.io/cirruslabs/flutter:stable
+    container_name: eaglenav_app_build_env
+    volumes:
+      - ./app:/workspace
+    working_dir: /workspace
+    command: bash
+    environment:
+      - PROJECT_NAME=EagleNav_Accessible_Campus_Navigation
+      - TARGET_PLATFORM=Android_iOS
+
+  routing-server:
+    image: ghcr.io/valhalla/valhalla-scripted:latest
+    container_name: eaglenav_routing_server
+    ports:
+      - "8002:8002"
+    volumes:
+      - ./valhalla/custom_files:/custom_files
+    environment:
+      - serve_tiles=True
+      - build_admins=False
+      - build_elevation=False
+      - build_time_zones=False
+
+  routing-tunnel:
+    image: cloudflare/cloudflared:latest
+    container_name: eaglenav_routing_tunnel
+    command: tunnel --no-autoupdate run
+    environment:
+      - TUNNEL_TOKEN=${CLOUDFLARE_TUNNEL_TOKEN}
+    depends_on:
+      - routing-server
+
+  latex-doc-builder:
+    image: texlive/texlive:latest
+    container_name: eaglenav_latex_doc_builder
+    volumes:
+      - ./docs:/docs
+    working_dir: /docs
+    command: bash
+
+  mock-testing-env:
+    image: python:3.11
+    container_name: eaglenav_mock_testing_env
+    volumes:
+      - ./tests:/tests
+    working_dir: /tests
+    command: bash
+    environment:
+      - TEST_SCOPE=Mock_TestRail_Validation
+
+  documentation-server:
+    image: nginx:alpine
+    container_name: eaglenav_documentation_server
+    ports:
+      - "8080:80"
+    volumes:
+      - ./docs:/usr/share/nginx/html:ro
